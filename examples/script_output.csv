@@ -1,0 +1,302 @@
+========================================================================================
+📋 DATASET VALIDATION SCORECARD
+========================================================================================
+Rows: 26872
+Columns: 5
+Unique categories: 11
+Unique intents: 27
+Primary text column used for edge-case analysis: instruction
+Detected text columns: ['instruction', 'response', 'flags']
+Semantic text columns: ['instruction', 'response']
+Auxiliary text columns: ['flags']
+Verbose mode: False
+
+Structural quality score: 1.0000
+Label balance score: 0.9949
+Label consistency score: 1.0000
+Notes:
+- Scores are heuristic indicators designed for relative dataset assessment, not standardized benchmarks.
+- Structural quality reflects dataset cleanliness (missing values, blanks, duplicates).
+- Label balance reflects distribution uniformity using CV and entropy.
+- Label consistency is an approximate signal and does not evaluate true semantic correctness.
+- Duplicate counts may include normalized values, which account for minor text variations (e.g., casing, spacing).
+- Auxiliary fields (e.g., flags) are excluded from semantic quality evaluation.
+
+========================================================================================
+1) 🧱 SCHEMA VALIDATION
+========================================================================================
+Required columns present: ['category', 'intent']
+Actual columns: ['flags', 'instruction', 'category', 'intent', 'response']
+
+========================================================================================
+2) 🧹 DATA QUALITY
+========================================================================================
+Total missing values: 0
+Total blank / whitespace-only values in text-like columns: 0
+Exact duplicate rows: 0
+Duplicate counts by semantic text column (raw vs normalized):
+- instruction: raw=2237 | normalized=2598
+- response: raw=2 | normalized=2
+Auxiliary field duplicate counts (normalized, non-semantic):
+- flags: 26478
+
+========================================================================================
+3) 🏷️ LABEL DISTRIBUTION
+========================================================================================
+Intent count CV: 0.0102
+Intent entropy (base 2): 4.7548
+Normalized intent entropy: 1.0000
+Intent imbalance ratio (max/min): 1.0526
+Singleton intents (count == 1): 0
+Rare intents (count <= 5): 0
+Rare categories (count <= 3): 0
+
+Top intents by count:
+                  intent  count  proportion_pct
+            edit_account   1000          3.7213
+          switch_account   1000          3.7213
+           check_invoice   1000          3.7213
+               complaint   1000          3.7213
+contact_customer_service   1000          3.7213
+         delivery_period    999          3.7176
+   registration_problems    999          3.7176
+   check_payment_methods    999          3.7176
+     contact_human_agent    999          3.7176
+           payment_issue    999          3.7176
+... 17 more rows hidden. Re-run with --verbose to show all.
+
+Category distribution:
+    category  count  proportion_pct
+     ACCOUNT   5986         22.2760
+       ORDER   3988         14.8407
+      REFUND   2992         11.1343
+     INVOICE   1999          7.4390
+     CONTACT   1999          7.4390
+     PAYMENT   1998          7.4352
+    FEEDBACK   1997          7.4315
+    DELIVERY   1994          7.4204
+    SHIPPING   1970          7.3311
+SUBSCRIPTION    999          3.7176
+... 1 more rows hidden. Re-run with --verbose to show all.
+
+========================================================================================
+4) 🗂️ CATEGORY AND INTENT COVERAGE
+========================================================================================
+Category-intent matrix shape: 11 categories x 27 intents
+Category-intent density: 0.0909
+
+Category -> number of unique intents:
+category  unique_intents
+ ACCOUNT               6
+   ORDER               4
+  REFUND               3
+ CONTACT               2
+DELIVERY               2
+FEEDBACK               2
+ INVOICE               2
+ PAYMENT               2
+SHIPPING               2
+  CANCEL               1
+... 1 more rows hidden. Re-run with --verbose to show all.
+
+Intent -> number of unique categories:
+                  intent  unique_categories
+            cancel_order                  1
+            change_order                  1
+ change_shipping_address                  1
+  check_cancellation_fee                  1
+           check_invoice                  1
+   check_payment_methods                  1
+     check_refund_policy                  1
+               complaint                  1
+contact_customer_service                  1
+     contact_human_agent                  1
+... 17 more rows hidden. Re-run with --verbose to show all.
+
+No intents appear in more than one category.
+
+Highest internal category skew:
+    category  rows  unique_intents  dominant_intent_share_pct
+SUBSCRIPTION   999               1                   100.0000
+      CANCEL   950               1                   100.0000
+    SHIPPING  1970               2                    50.6091
+    DELIVERY  1994               2                    50.1003
+    FEEDBACK  1997               2                    50.0751
+     CONTACT  1999               2                    50.0250
+     INVOICE  1999               2                    50.0250
+     PAYMENT  1998               2                    50.0000
+      REFUND  2992               3                    33.3556
+       ORDER  3988               4                    25.0251
+... 1 more rows hidden. Re-run with --verbose to show all.
+
+========================================================================================
+5) 📝 TEXT QUALITY AND LLM / CLUSTERING READINESS
+========================================================================================
+              metric  value
+instruction_char_min    6.0
+instruction_char_p50   48.0
+instruction_char_p95   61.0
+instruction_char_max   92.0
+instruction_word_min    1.0
+instruction_word_p50    9.0
+instruction_word_p95   13.0
+instruction_word_max   16.0
+   response_char_min   57.0
+   response_char_p50  540.0
+   response_char_p95 1295.0
+   response_char_max 2472.0
+   response_word_min    9.0
+   response_word_p50   90.0
+   response_word_p95  206.0
+   response_word_max  402.0
+
+Very short instruction examples (<= 2 words): 104
+        instruction category              intent word_len char_len
+             review FEEDBACK              review        1        6
+           register  ACCOUNT      create_account        1        8
+          complaint FEEDBACK           complaint        1        9
+       makepurchase    ORDER         place_order        1       12
+contactingassistant  CONTACT contact_human_agent        1       19
+           buy item    ORDER         place_order        2        8
+         get refund   REFUND          get_refund        2       10
+         make order    ORDER         place_order        2       10
+        create user  ACCOUNT      create_account        2       11
+        delete user  ACCOUNT      delete_account        2       11
+
+Long-text outlier examples from instruction (top ~1% by chars or words): 868
+                                                                               instruction category         intent word_len char_len
+i have paid {{Currency Symbol}}{{Refund Amount}} for this item i need help to get a refund   REFUND     get_refund       16       90
+                 I do not know what I have to do to remove a damn {{Account Type}} account  ACCOUNT delete_account       16       73
+                 i do not know what i need to do to switch to the {{Account Type}} account  ACCOUNT switch_account       16       73
+                 i do not know what i have to do to change to the {{Account Type}} account  ACCOUNT switch_account       16       73
+                 I do not know what I need to do to change to the {{Account Type}} account  ACCOUNT switch_account       16       73
+                 I do not know what I have to do to change to the {{Account Type}} account  ACCOUNT switch_account       16       73
+                  I do not know what to do to create a {{Account Type}} account for my dad  ACCOUNT create_account       16       72
+                  I do not know what I need to do to change to the {{Account Type}} acount  ACCOUNT switch_account       16       72
+                  I do not know what I need to do to change to the {{Account Type}} acount  ACCOUNT switch_account       16       72
+                    I want to open a {{Account Type}} account for my son, how can I do it?  ACCOUNT create_account       16       70
+
+========================================================================================
+6) ⚠️ EDGE CASES
+========================================================================================
+Conflicting duplicated instruction texts (same normalized text, different labels): 0
+None
+
+Conflicting duplicated instruction texts with different intents: 0
+None
+
+Reused normalized responses (>1 occurrence): 2
+                                                                                    example_response row_count unique_categories unique_intents
+Firstly, I truly understand how pivotal the {{Currency Symbol}}{{Refund Amount}} rebate is for yo...         2                 1              1
+Firstly, I truly understand how pivotal the {{Currency Symbol}}{{Refund Amount}} refund is for yo...         2                 1              1
+
+Singleton intent examples: 0
+None
+
+Rare intent examples (count <= 5): 0
+None
+
+========================================================================================
+7) 🔎 LABEL FORMAT INCONSISTENCIES
+========================================================================================
+category formatting inconsistencies (same normalized label, multiple raw variants): 0
+None
+
+intent formatting inconsistencies (same normalized label, multiple raw variants): 0
+None
+
+
+========================================================================================
+8) 🚩 FLAGS ANALYSIS
+========================================================================================
+Decoded individual flag letters:
+flag                         meaning  count  proportion_pct
+   B       Basic syntactic structure  26872        100.0000
+   L    Semantic / lexical variation  24115         89.7403
+   Q            Colloquial variation   8968         33.3730
+   I         Interrogative structure   7839         29.1716
+   Z                Errors and typos   5286         19.6710
+   M         Morphological variation   4920         18.3090
+   C Coordinated syntactic structure   2646          9.8467
+   K                    Keyword mode   2227          8.2874
+   E            Use of abbreviations   1882          7.0036
+   P            Politeness variation   1329          4.9457
+   W              Offensive language   1288          4.7931
+   N                        Negation    463          1.7230
+   S        Slang or style variation    417          1.5518
+   V Variant wording / phrasing mode     77          0.2865
+
+Skewed flag summary relative to dataset baseline:
+flag                         meaning  rows_with_flag  flag_row_rate_pct top_category  top_category_pct          top_intent  top_intent_pct  intent_js_divergence  category_js_divergence
+   S        Slang or style variation             417             1.5518     DELIVERY          100.0000    delivery_options        100.0000                0.8848                  0.8053
+   V Variant wording / phrasing mode              77             0.2865       REFUND           53.2468          get_refund         53.2468                0.7119                  0.3402
+   N                        Negation             463             1.7230        ORDER           50.7559        cancel_order         28.7257                0.5165                  0.3369
+   K                    Keyword mode            2227             8.2874      ACCOUNT           59.1828        edit_account         30.7140                0.2808                  0.1807
+   M         Morphological variation            4920            18.3090        ORDER           21.6667         place_order         15.1220                0.2900                  0.1170
+   E            Use of abbreviations            1882             7.0036      ACCOUNT           28.7460 contact_human_agent          7.9702                0.0610                  0.0157
+   I         Interrogative structure            7839            29.1716      ACCOUNT           18.1401    delivery_options          6.9779                0.0157                  0.0082
+   W              Offensive language            1288             4.7931      ACCOUNT           22.9814     delivery_period          3.8820                0.0072                  0.0011
+
+Plain-English findings:
+- S (Slang or style variation) is concentrated 100.0% in DELIVERY category, dominated by delivery_options (100.0%).
+- V (Variant wording / phrasing mode) is concentrated 53.2% in REFUND category, dominated by get_refund (53.2%).
+- N (Negation) is concentrated 50.8% in ORDER category, dominated by cancel_order (28.7%).
+- K (Keyword mode) is concentrated 59.2% in ACCOUNT category, dominated by edit_account (30.7%).
+- M (Morphological variation) is concentrated 21.7% in ORDER category, dominated by place_order (15.1%).
+- E (Use of abbreviations) is concentrated 28.7% in ACCOUNT category, dominated by contact_human_agent (8.0%).
+- I (Interrogative structure) is concentrated 18.1% in ACCOUNT category, dominated by delivery_options (7.0%).
+- W (Offensive language) is concentrated 23.0% in ACCOUNT category, dominated by delivery_period (3.9%).
+
+========================================================================================
+9) 🧩 PLACEHOLDER-AWARE DIVERSITY
+========================================================================================
+Rows: 26872
+Raw unique texts: 24274
+Raw dedup ratio: 9.6681%
+Placeholder-stripped unique texts: 23990
+Placeholder-aware dedup ratio: 10.7249%
+Placeholder row rate: 24.8214%
+Total placeholder tokens: 7042
+Average placeholder tokens per placeholder row: 1.0558
+
+Most repetitive intents by placeholder-aware dedup ratio:
+          intent  rows  raw_unique_texts  raw_dedup_ratio_pct  placeholder_stripped_unique_texts  placeholder_aware_dedup_ratio_pct  placeholder_row_rate_pct
+    cancel_order   998               436              56.3126                                430                            56.9138                   97.4950
+delivery_options   995               655              34.1709                                637                            35.9799                   41.3065
+    track_refund   998               692              30.6613                                692                            30.6613                   42.8858
+    edit_account  1000               766              23.4000                                695                            30.5000                   37.3000
+  switch_account  1000               836              16.4000                                773                            22.7000                   48.6000
+... 22 more rows hidden. Re-run with --verbose to show all.
+
+Most common placeholder tokens:
+placeholder_token  count  proportion_of_placeholder_tokens_pct
+     order number   2907                               41.2809
+     account type   1011                               14.3567
+      person name    887                               12.5959
+ account category    822                               11.6728
+    refund amount    624                                8.8611
+  currency symbol    372                                5.2826
+    delivery city    234                                3.3229
+ delivery country    177                                2.5135
+   invoice number      8                                0.1136
+
+========================================================================================
+10) 🧠 SEMANTIC INTENT OVERLAP
+========================================================================================
+Top 15 most similar intent pairs by TF-IDF cosine similarity:
+               intent_a                intent_b  cosine_similarity
+change_shipping_address set_up_shipping_address           0.703292
+          check_invoice             get_invoice           0.634817
+         create_account          delete_account           0.592082
+         delete_account          switch_account           0.520228
+          payment_issue   registration_problems           0.479843
+         delete_account            edit_account           0.409617
+           change_order             track_order           0.408312
+           cancel_order            change_order           0.407049
+           change_order             place_order           0.383228
+         create_account          switch_account           0.366403
+            track_order            track_refund           0.342342
+         create_account            edit_account           0.336945
+  check_payment_methods           payment_issue           0.322378
+         delete_account        recover_password           0.302544
+  check_payment_methods        delivery_options           0.286687
